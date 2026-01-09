@@ -5,38 +5,24 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path =  trim($path, '/');  // Remove leading and trailing 
 $path = ltrim(str_replace('routing_php', '', $path), '/');
 // echo $path . "<br>";
-require 'router.php';
+require 'vendor/autoload.php';
 
-$router = new Router();
+use Phroute\Phroute\RouteCollector;
+use Phroute\Phroute\Dispatcher;
 
-$index = "" ?? "index.php";
-$router->add($index, function () {
-    echo "This is the home page";
+
+$router = new RouteCollector();
+
+$router->get("", function(){
+    return 'this is the home page';
 });
 
-$router->add("about", function () {
-    echo "This is the about page";
+$router->get("products/{id}", function($id){
+    return "this is the page for product $id";
 });
 
-$router->add("contact", function () {
-    echo "This is the contact page";
-});
+$dispatcher =  new Dispatcher($router->getData());
 
-$router->add("products/{id}", function($id){
-    echo "this is the page for product $id";
-});
+ $response = $dispatcher->dispatch($_SERVER['REQUEST_METHOD'], $path);
 
-$router->dispatch($path);
-// switch ($path) {
-//     case '':              
-//     case 'index.php':
-//         echo "home page";
-//         break;
-//     case 'about':
-//         echo "about page";
-//         break;
-//     default:
-//         echo "page not found";
-//         break;
-// }
-
+ echo $response;
