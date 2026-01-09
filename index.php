@@ -1,33 +1,42 @@
 <?php
 
-// declare(strict_types=1);
-// $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+declare(strict_types=1);
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$path =  trim($path, '/');  // Remove leading and trailing 
+$path = ltrim(str_replace('routing_php', '', $path), '/');
+// echo $path . "<br>";
+require 'router.php';
 
+$router = new Router();
+
+$index = "" ?? "index.php";
+$router->add($index, function () {
+    echo "This is the home page";
+});
+
+$router->add("about", function () {
+    echo "This is the about page";
+});
+
+$router->add("contact", function () {
+    echo "This is the contact page";
+});
+
+$router->add("products/{id}", function($id){
+    echo "this is the page for product $id";
+});
+
+$router->dispatch($path);
 // switch ($path) {
-//     case '/routing_php/':
-//         echo "Home Page";
+//     case '':              
+//     case 'index.php':
+//         echo "home page";
 //         break;
-//     case '/routing_php/about':
-//         echo "About Page";
-//         break;
-//     case '/routing_php/contact':
-//         require 'contact.php';
-//         break;
-//     case '/routing_php/test':
-//         require 'test.php';
+//     case 'about':
+//         echo "about page";
 //         break;
 //     default:
-//         http_response_code(404);
-//         require '404.php';
-
+//         echo "page not found";
 //         break;
 // }
 
-// $x = 3;
-// $sum = function (int|float ...$numbers) use ($x): int|float {
-//     $x = 15;
-//     echo $x;
-//     return array_sum($numbers);
-// };
-// echo $sum(1, 2, 3, 4);
-// echo $x;

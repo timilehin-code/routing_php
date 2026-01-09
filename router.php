@@ -4,20 +4,28 @@ declare(strict_types=1);
 
 class Router
 {
-    private array $routes = [];
+  private array  $routes = [];
 
-    public function addRoute(string $path, Closure $handler): void
-    {
-        $this->routes[$path] = $handler;
+
+  public function add(string $path, callable $handler)
+  {
+    $this->routes[$path] = $handler;
+  }
+
+  public function dispatch(string $path)
+  {
+    foreach ($this->routes as $route => $handler) {
+      $regex = preg_replace('#\{([a-zA-Z0-9_]+)\}#', '([^/]+)', $route);
+      $regex = '#^' . $regex . '$#';
+      if (preg_match($regex, $path, $matches)) {
+        array_shift($matches);
+
+
+        call_user_func_array($handler, $matches);
+        return;
+      }
     }
-
-    // public function dispatch(string $requestUri): void
-    // {
-    //     if (array_key_exists($path, $this->$routes)) {
-    //         $handler =  $this->routes[$path];
-    //         call_user_func($handler);
-    //     } else {
-    //         echo "page not found";
-    //     }
-    // }
+    http_response_code(404);
+    echo "404 - Page not found";
+  }
 }
